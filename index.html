@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi Training Kelas - Report & Slide Generator</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- html2canvas untuk Export ke Gambar PNG/JPG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base & Theme Variables (Default: Bright Crisp Slate/Sky) */
+        :root {
+            --app-bg: #e9eef6;
+            --slide-bg: #ffffff;
+            --left-panel-bg: #f1f5fb;
+            --right-panel-bg: #ffffff;
+            --card-bg: #f8fafc;
+            --card-border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-title: #0284c7;
+            --slide-border: #cbd5e1;
+            --pill-bg: linear-gradient(90deg, rgba(14, 165, 233, 0.12) 0%, rgba(168, 85, 247, 0.14) 100%);
+            --pill-border: rgba(14, 165, 233, 0.35);
+            --pill-text: #0369a1;
+            --chip-bg: #f1f5f9;
+            --chip-border: #cbd5e1;
+        }
+
+        [data-theme="pastel"] {
+            --app-bg: #ede9fe;
+            --slide-bg: #faf8ff;
+            --left-panel-bg: #f3effc;
+            --right-panel-bg: #ffffff;
+            --card-bg: #f8f6ff;
+            --card-border: #e4ddfa;
+            --text-primary: #1e1b4b;
+            --text-secondary: #4c1d95;
+            --text-muted: #6b7280;
+            --accent-title: #7c3aed;
+            --slide-border: #ddd6fe;
+            --pill-bg: linear-gradient(90deg, rgba(124, 58, 237, 0.12) 0%, rgba(236, 72, 153, 0.14) 100%);
+            --pill-border: rgba(124, 58, 237, 0.35);
+            --pill-text: #6d28d9;
+            --chip-bg: #f3e8ff;
+            --chip-border: #d8b4fe;
+        }
+
+        [data-theme="navy"] {
+            --app-bg: #070a12;
+            --slide-bg: #0e1422;
+            --left-panel-bg: #141c2f;
+            --right-panel-bg: #0e1422;
+            --card-bg: #182238;
+            --card-border: #26334d;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-title: #22d3ee;
+            --slide-border: #1e293b;
+            --pill-bg: linear-gradient(90deg, rgba(34, 211, 238, 0.15) 0%, rgba(168, 85, 247, 0.22) 100%);
+            --pill-border: rgba(168, 85, 247, 0.45);
+            --pill-text: #67e8f9;
+            --chip-bg: #1e293b;
+            --chip-border: #334155;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease;
+        }
+
+        #capture-area {
+            background-color: var(--slide-bg);
+            border-color: var(--slide-border);
+        }
+
+        #collage-container {
+            background-color: var(--left-panel-bg);
+            border-color: var(--slide-border);
+        }
+
+        #right-panel {
+            background-color: var(--right-panel-bg);
+        }
+
+        .materi-card {
+            background-color: var(--card-bg);
+            border-color: var(--card-border);
+        }
+
+        .participant-chip {
+            background-color: var(--chip-bg);
+            border-color: var(--chip-border);
+        }
+
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+        .theme-text-muted { color: var(--text-muted); }
+        .theme-accent-title { color: var(--accent-title); }
+
+        /* Gradien Pemisah Materi Kelas */
+        .gradient-divider {
+            height: 3px;
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #d946ef 100%);
+            border-radius: 999px;
+        }
+
+        /* Gradien Footer Badge */
+        .footer-pill {
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            color: var(--pill-text);
+        }
+
+        /* Marki Camera Logo Orb */
+        .marki-orb {
+            background: linear-gradient(135deg, #f43f5e 0%, #a855f7 50%, #3b82f6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .marki-orb::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: -4px;
+            right: -4px;
+            height: 45%;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        /* Editable Hover Hint (Hanya muncul di Edit Mode) */
+        body:not(.presentation-mode) [contenteditable="true"] {
+            outline: none;
+            border-radius: 4px;
+            transition: background-color 0.15s, box-shadow 0.15s;
+        }
+        body:not(.presentation-mode) [contenteditable="true"]:hover {
+            background-color: rgba(14, 165, 233, 0.12);
+            box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.45);
+            cursor: text;
+        }
+        body:not(.presentation-mode) [contenteditable="true"]:focus {
+            background-color: rgba(14, 165, 233, 0.16);
+            box-shadow: 0 0 0 2px #0284c7;
+        }
+
+        /* Sembunyikan kontrol edit saat Presentation Mode atau saat Export */
+        body.presentation-mode .edit-only,
+        .exporting-canvas .edit-only {
+            display: none !important;
+        }
+
+        /* Text shadow agar teks di atas foto selalu terbaca jelas */
+        .photo-text-shadow {
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Print Media Query untuk Export PDF */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #top-toolbar, .edit-only, #toast-container {
+                display: none !important;
+            }
+            #workspace-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            #capture-area {
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                width: 100vw !important;
+                min-height: 100vh !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between" data-theme="bright">
+
+    <!-- ===================================================================== -->
+    <!-- TOP CONTROL TOOLBAR (Sembunyi saat Mode Presentasi / Print)          -->
+    <!-- ===================================================================== -->
+    <header id="top-toolbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2.5 shadow-sm text-slate-800">
+        <div class="max-w-[1460px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            
+            <!-- Brand / App Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 12a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-tight">
+                        Training Slide & Report Generator
+                    </h1>
+                    <p class="text-[11px] text-slate-500 hidden md:block">
+                        Kolase 1–5 Foto • Peserta & Jumlah Peserta • IndexedDB • Export Gambar Presisi
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- Pemilih Jumlah Foto Kolase (1 - 5) -->
+                <div class="edit-only flex items-center bg-slate-100 border border-slate-200 rounded-lg p-1 gap-0.5" title="Pilih Jumlah Foto Kolase">
+                    <span class="text-[11px] font-bold text-slate-600 px-1.5 hidden sm:inline">Kolase:</span>
+                    <button type="button" onclick="setCollageCount(1)" data-collage-btn="1" class="collage-btn px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer">1</button>
+                    <button type="button" onclick="setCollageCount(2)" data-collage-btn="2" class="collage-btn px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer">2</button>
+                    <button type="button" onclick="setCollageCount(3)" data-collage-btn="3" class="collage-btn px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer">3</button>
+                    <button type="button" onclick="setCollageCount(4)" data-collage-btn="4" class="collage-btn px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer">4</button>
+                    <button type="button" onclick="setCollageCount(5)" data-collage-btn="5" class="collage-btn px-2 py-1 rounded-md text-xs font-bold transition-all cursor-pointer">5</button>
+                </div>
+
+                <!-- Pemilih Tema Background -->
+                <div class="edit-only flex items-center bg-slate-100 border border-slate-200 rounded-lg p-1 gap-1" title="Tema Latar Belakang">
+                    <button type="button" onclick="setSlideTheme('bright')" data-theme-btn="bright" class="theme-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer" title="Tema Terang Bersih">☀️ Terang</button>
+                    <button type="button" onclick="setSlideTheme('pastel')" data-theme-btn="pastel" class="theme-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer" title="Tema Soft Pastel">🌸 Soft</button>
+                    <button type="button" onclick="setSlideTheme('navy')" data-theme-btn="navy" class="theme-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer" title="Tema Gelap Navy">🌙 Navy</button>
+                </div>
+
+                <!-- Toggle Overlay Marki di Foto Utama -->
+                <button id="btn-toggle-marki" onclick="toggleMarkiOverlay()" 
+                    class="edit-only flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all cursor-pointer"
+                    title="Tampilkan / Sembunyikan Timestamp Marki">
+                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg>
+                    <span class="hidden xl:inline">Marki</span>
+                </button>
+
+                <!-- Database Lokal Button (Simpan & Riwayat Laporan) -->
+                <button type="button" onclick="openDatabaseModal()" 
+                    class="edit-only flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 transition-all cursor-pointer"
+                    title="Simpan atau Muat Laporan dari Database Lokal">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                    </svg>
+                    <span>Database Lokal</span>
+                    <span id="db-count-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">0</span>
+                </button>
+
+                <!-- Toggle Mode Edit vs Presentasi -->
+                <button id="btn-toggle-mode" onclick="togglePresentationMode()" 
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span class="hidden sm:inline">Presentasi</span>
+                </button>
+
+                <!-- Export PNG Button -->
+                <button id="btn-export-png" onclick="exportToImage('png')" 
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white shadow-sm transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Download PNG</span>
+                </button>
+
+                <!-- Print / Save PDF Button -->
+                <button onclick="window.print()" 
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-fuchsia-200 transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+                    <span class="hidden md:inline">PDF</span>
+                </button>
+
+                <!-- Reset Default Data -->
+                <button onclick="openResetModal()" 
+                    class="edit-only flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all cursor-pointer"
+                    title="Kembalikan ke template awal">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Floating Exit Presentation Button -->
+    <button id="btn-exit-presentation" onclick="togglePresentationMode()" 
+        class="hidden fixed bottom-5 right-5 z-50 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 hover:bg-slate-800 text-white border border-slate-700 shadow-2xl backdrop-blur-md text-xs font-bold transition-all cursor-pointer">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Kembali ke Mode Edit</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN SLIDE CANVAS AREA (Area yang akan di-Export menjadi Gambar/PDF)  -->
+    <!-- ===================================================================== -->
+    <main id="workspace-wrapper" class="flex-1 flex items-center justify-center p-3 sm:p-5 lg:p-7">
+        
+        <!-- Container Slide Split Screen -->
+        <div id="capture-area" class="w-full max-w-[1380px] rounded-2xl border shadow-[0_20px_50px_-15px_rgba(15,23,42,0.14)] overflow-hidden transition-colors">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[750px]">
+                
+                <!-- ========================================================= -->
+                <!-- KOLOM KIRI: KOLASE FOTO DOKUMENTASI (7 Kolom di Desktop)  -->
+                <!-- ========================================================= -->
+                <div id="collage-container" class="lg:col-span-7 p-4 sm:p-5 flex flex-col gap-3.5 border-b lg:border-b-0 lg:border-r">
+                    <!-- Slot foto 1 s/d 5 dirender secara dinamis oleh JavaScript -->
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- KOLOM KANAN: DETAIL TRAINING & MATERI KELAS (5 Kolom)     -->
+                <!-- ========================================================= -->
+                <div id="right-panel" class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+                    
+                    <div>
+                        <!-- Header Judul Besar -->
+                        <div class="mb-4">
+                            <h2 class="text-2xl sm:text-3xl xl:text-[32px] font-black tracking-tight leading-[1.15] uppercase">
+                                <span id="title-line-1" contenteditable="true" onblur="autoSaveDraft()" class="theme-text-primary block">DOKUMENTASI TRAINING</span>
+                                <span id="title-line-2" contenteditable="true" onblur="autoSaveDraft()" class="theme-accent-title block">KELAS</span>
+                            </h2>
+                        </div>
+
+                        <!-- Metadata Lokasi, Tanggal & Jumlah Peserta -->
+                        <div class="space-y-2 mb-5 text-xs sm:text-sm">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 flex items-center justify-center text-rose-500 shrink-0">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                                </span>
+                                <span id="meta-location" contenteditable="true" onblur="autoSaveDraft()" class="font-semibold theme-text-primary">
+                                    XL Center, Jl. L. L. R. E. Martadinata No. 7, Bandung
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 flex items-center justify-center text-sky-600 shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                </span>
+                                <span id="meta-datetime" contenteditable="true" onblur="autoSaveDraft()" class="font-medium theme-text-secondary">
+                                    Senin, 14 Desember 2026 • 11:35 WIB
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 flex items-center justify-center text-emerald-600 shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                                </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold theme-text-primary">Jumlah Peserta:</span>
+                                    <span id="meta-participant-count" contenteditable="true" onblur="updateParticipantCountFromText(this.innerText)" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs border border-emerald-500/30">
+                                        6 Peserta
+                                    </span>
+                                    <button type="button" onclick="syncParticipantCount()" title="Samakan jumlah dengan daftar nama peserta"
+                                        class="edit-only text-[10px] font-bold text-sky-600 hover:underline cursor-pointer">
+                                        Sync List
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subjudul MATERI KELAS + Garis Gradien -->
+                        <div class="mb-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 id="subtitle-materi" contenteditable="true" onblur="autoSaveDraft()" class="text-xs sm:text-sm font-extrabold tracking-widest theme-text-primary uppercase">
+                                    MATERI KELAS
+                                </h3>
+                                
+                                <!-- Tombol Tambah Materi (Edit Only) -->
+                                <button onclick="addMateriItem()" 
+                                    class="edit-only flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition-all cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                                    <span>Tambah Poin</span>
+                                </button>
+                            </div>
+                            <div class="gradient-divider w-full"></div>
+                        </div>
+
+                        <!-- Daftar Kartu Materi (Dirender oleh JavaScript agar Dinamis) -->
+                        <div id="materi-list-container" class="space-y-2.5 mb-5">
+                            <!-- Item Materi akan di-inject oleh JS -->
+                        </div>
+
+                        <!-- Bagian Daftar Peserta -->
+                        <div class="materi-card p-3.5 rounded-xl border transition-all">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                    <h4 id="subtitle-participants" contenteditable="true" onblur="autoSaveDraft()" class="text-xs font-extrabold tracking-wider theme-text-primary uppercase">
+                                        DAFTAR PESERTA
+                                    </h4>
+                                </div>
+                                <button type="button" onclick="addParticipantItem()" 
+                                    class="edit-only flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition-all cursor-pointer">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                                    <span>Tambah Peserta</span>
+                                </button>
+                            </div>
+                            <div id="participants-list-container" class="flex flex-wrap gap-1.5">
+                                <!-- Daftar peserta dirender oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Pill Badge -->
+                    <div class="mt-6 pt-2">
+                        <div class="footer-pill inline-flex items-center gap-2.5 px-4 py-2 rounded-full">
+                            <svg class="w-4 h-4 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 24 24"><path d="M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46Z"/></svg>
+                            <span id="footer-badge-text" contenteditable="true" onblur="autoSaveDraft()" class="text-[11px] sm:text-xs font-extrabold tracking-wider uppercase leading-none">
+                                PEMBEKALAN TIM SALES • XL CENTER BANDUNG
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DATABASE LOKAL (IndexedDB: Simpan, Muat, Riwayat, Backup JSON)  -->
+    <!-- ===================================================================== -->
+    <div id="database-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl text-slate-800 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Database Lokal Dokumentasi (IndexedDB)</h3>
+                        <p class="text-xs text-slate-500">Simpan banyak sesi laporan lengkap beserta foto resolusi tinggi di perangkat Anda</p>
+                    </div>
+                </div>
+                <button onclick="closeDatabaseModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Form Simpan Laporan Saat Ini -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Simpan Laporan Saat Ini ke Database Lokal:</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="db-record-name" placeholder="Contoh: Training Sales Batch 1 - XL Center Bandung" 
+                        class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                    <button type="button" onclick="saveCurrentToIndexedDB()" 
+                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                        <span>Simpan Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Laporan Tersimpan -->
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Daftar Laporan Tersimpan</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportDatabaseBackupJSON()" class="text-[11px] font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                        Backup JSON
+                    </button>
+                    <span class="text-slate-300">|</span>
+                    <label for="import-json-input" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        Restore JSON
+                    </label>
+                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDatabaseBackupJSON(event)">
+                </div>
+            </div>
+
+            <div id="db-records-list" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[180px]">
+                <!-- Item database dirender via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PHOTO EDITOR (Zoom, Geser Posisi, Brightness, Contrast, Rotate) -->
+    <!-- ===================================================================== -->
+    <div id="photo-editor-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl text-slate-800">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+                    </div>
+                    <div>
+                        <h3 id="editor-modal-title" class="text-base font-extrabold text-slate-900">Edit Foto #1</h3>
+                        <p class="text-[11px] text-slate-500">Atur pembesaran, posisi fokus, pencahayaan, atau ganti foto</p>
+                    </div>
+                </div>
+                <button onclick="closePhotoEditor()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <!-- Live Preview Box -->
+                <div class="md:col-span-6">
+                    <div class="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
+                        <img id="editor-preview-img" src="" alt="Preview Edit" class="w-full h-full object-cover transition-all duration-75">
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-2">
+                        <label for="editor-upload-input" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                            <span>Ganti File Foto</span>
+                        </label>
+                        <input type="file" id="editor-upload-input" accept="image/*" class="hidden" onchange="handleEditorFileChange(event)">
+                        <button type="button" onclick="resetCurrentPhotoAdjustments()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 cursor-pointer" title="Reset Pengaturan Foto">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controls Sliders -->
+                <div class="md:col-span-6 space-y-3.5 text-xs">
+                    <!-- Zoom / Scale -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-bold text-slate-700">Zoom / Skala</span>
+                            <span id="val-zoom" class="font-mono text-sky-600 font-bold">100%</span>
+                        </div>
+                        <input type="range" id="ctrl-zoom" min="100" max="220" value="100" oninput="updatePhotoAdjustment('zoom', this.value)" class="w-full accent-sky-600 cursor-pointer">
+                    </div>
+
+                    <!-- Posisi Horizontal (Pan X) -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-bold text-slate-700">Posisi Horizontal</span>
+                            <span id="val-posX" class="font-mono text-sky-600 font-bold">50%</span>
+                        </div>
+                        <input type="range" id="ctrl-posX" min="0" max="100" value="50" oninput="updatePhotoAdjustment('posX', this.value)" class="w-full accent-sky-600 cursor-pointer">
+                    </div>
+
+                    <!-- Posisi Vertikal (Pan Y) -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-bold text-slate-700">Posisi Vertikal</span>
+                            <span id="val-posY" class="font-mono text-sky-600 font-bold">50%</span>
+                        </div>
+                        <input type="range" id="ctrl-posY" min="0" max="100" value="50" oninput="updatePhotoAdjustment('posY', this.value)" class="w-full accent-sky-600 cursor-pointer">
+                    </div>
+
+                    <!-- Kecerahan (Brightness) -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-bold text-slate-700">Kecerahan</span>
+                            <span id="val-brightness" class="font-mono text-sky-600 font-bold">100%</span>
+                        </div>
+                        <input type="range" id="ctrl-brightness" min="50" max="160" value="100" oninput="updatePhotoAdjustment('brightness', this.value)" class="w-full accent-sky-600 cursor-pointer">
+                    </div>
+
+                    <!-- Kontras (Contrast) -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-bold text-slate-700">Kontras</span>
+                            <span id="val-contrast" class="font-mono text-sky-600 font-bold">100%</span>
+                        </div>
+                        <input type="range" id="ctrl-contrast" min="50" max="160" value="100" oninput="updatePhotoAdjustment('contrast', this.value)" class="w-full accent-sky-600 cursor-pointer">
+                    </div>
+
+                    <!-- Rotate & Flip Buttons -->
+                    <div class="pt-1 flex items-center gap-2">
+                        <button type="button" onclick="rotateCurrentPhoto()" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-300 cursor-pointer transition-colors">
+                            <span>Putar 90°</span>
+                        </button>
+                        <button type="button" onclick="flipCurrentPhoto()" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-300 cursor-pointer transition-colors">
+                            <span>Balik Horizontal</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closePhotoEditor()" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
+                    Selesai & Terapkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PILIH IKON & WARNA KARTU MATERI (24 Ikon SVG & 12 Skema Warna)   -->
+    <!-- ===================================================================== -->
+    <div id="icon-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 shadow-2xl text-slate-800">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Kustomisasi Ikon & Warna Materi</h3>
+                    <p class="text-[11px] text-slate-500">Pilih warna tema dan ikon tajam untuk poin materi ini</p>
+                </div>
+                <button onclick="closeIconModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Pilihan 12 Warna -->
+            <div class="mb-4">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Warna Kartu & Nomor</label>
+                <div id="color-options-grid" class="grid grid-cols-6 gap-2">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+
+            <!-- Pilihan 24 Ikon SVG -->
+            <div class="mb-4">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">2. Pilih Ikon Materi (24 Pilihan)</label>
+                <div id="icon-options-grid" class="grid grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-200">
+                <button onclick="closeIconModal()" class="px-5 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI RESET                                                -->
+    <!-- ===================================================================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl text-slate-800">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Reset ke Template Awal?</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
+                Kanvas saat ini akan dikembalikan ke pengaturan default. Data yang sudah Anda simpan di <strong>Database Lokal</strong> tetap aman dan tidak akan terhapus.
+            </p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+                    Ya, Reset Kanvas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION CONTAINER                                          -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        const DRAFT_KEY = 'training_doc_draft_v4';
+        const DB_NAME = 'TrainingReportLocalDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'reports';
+
+        // 12 Skema Warna Cerah & Tajam (Inline-style friendly untuk presisi export)
+        const COLOR_SCHEMES = [
+            { id: 'cyan',    name: 'Cyan',    hex: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)',   border: 'rgba(2, 132, 199, 0.30)' },
+            { id: 'blue',    name: 'Blue',    hex: '#2563eb', bg: 'rgba(37, 99, 235, 0.12)',   border: 'rgba(37, 99, 235, 0.30)' },
+            { id: 'rose',    name: 'Rose',    hex: '#e11d48', bg: 'rgba(225, 29, 72, 0.12)',   border: 'rgba(225, 29, 72, 0.30)' },
+            { id: 'indigo',  name: 'Indigo',  hex: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)',   border: 'rgba(79, 70, 229, 0.30)' },
+            { id: 'purple',  name: 'Purple',  hex: '#9333ea', bg: 'rgba(147, 51, 234, 0.12)',  border: 'rgba(147, 51, 234, 0.30)' },
+            { id: 'emerald', name: 'Emerald', hex: '#059669', bg: 'rgba(5, 150, 105, 0.12)',   border: 'rgba(5, 150, 105, 0.30)' },
+            { id: 'orange',  name: 'Orange',  hex: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)',   border: 'rgba(234, 88, 12, 0.30)' },
+            { id: 'amber',   name: 'Amber',   hex: '#d97706', bg: 'rgba(217, 119, 6, 0.12)',   border: 'rgba(217, 119, 6, 0.30)' },
+            { id: 'teal',    name: 'Teal',    hex: '#0d9488', bg: 'rgba(13, 148, 136, 0.12)',  border: 'rgba(13, 148, 136, 0.30)' },
+            { id: 'fuchsia', name: 'Magenta', hex: '#c026d3', bg: 'rgba(192, 38, 211, 0.12)',  border: 'rgba(192, 38, 211, 0.30)' },
+            { id: 'lime',    name: 'Lime',    hex: '#65a30d', bg: 'rgba(101, 163, 13, 0.12)',  border: 'rgba(101, 163, 13, 0.30)' },
+            { id: 'slate',   name: 'Slate',   hex: '#334155', bg: 'rgba(51, 65, 85, 0.12)',    border: 'rgba(51, 65, 85, 0.30)' }
+        ];
+
+        // 24 Ikon SVG Murni (100% Tajam & Tidak Pernah Meleset saat Export Gambar)
+        const SVG_ICONS = [
+            { id: 'briefcase', label: 'Scope Work', path: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>' },
+            { id: 'wifi', label: 'FTTH / WiFi', path: '<path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/>' },
+            { id: 'coins', label: 'Insentif', path: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1110.34 18"/><path d="M7 6h1v4"/>' },
+            { id: 'chat', label: 'Flow Closing', path: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>' },
+            { id: 'users', label: 'Roleplay', path: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>' },
+            { id: 'tower', label: 'FWA / Signal', path: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>' },
+            { id: 'target', label: 'Target KPI', path: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/>' },
+            { id: 'chart', label: 'Sales Growth', path: '<path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/>' },
+            { id: 'award', label: 'Reward', path: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>' },
+            { id: 'rocket', label: 'Booster', path: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/>' },
+            { id: 'shield', label: 'SOP & Etika', path: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' },
+            { id: 'map', label: 'Area Kerja', path: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>' },
+            { id: 'book', label: 'Modul', path: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>' },
+            { id: 'phone', label: 'Telemarketing', path: '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>' },
+            { id: 'store', label: 'Outlet / Booth', path: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+            { id: 'megaphone', label: 'Promo', path: '<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/>' },
+            { id: 'laptop', label: 'Sistem / App', path: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>' },
+            { id: 'check', label: 'Evaluasi', path: '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' },
+            { id: 'bulb', label: 'Strategi', path: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 018.91 14"/>' },
+            { id: 'handshake', label: 'Closing Deal', path: '<path d="M20.42 4.58a5.4 5.4 0 00-7.65 0l-.77.78-.77-.78a5.4 5.4 0 00-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/>' },
+            { id: 'clipboard', label: 'Checklist', path: '<path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>' },
+            { id: 'compass', label: 'Canvassing', path: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
+            { id: 'bolt', label: 'Fast Action', path: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+            { id: 'star', label: 'Service Prima', path: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' }
+        ];
+
+        // Data Default Materi Kelas
+        const DEFAULT_MATERI = [
+            { id: 1, title: 'Scope Of Work', desc: 'Tanggung jawab, target harian, SOP & area kerja', iconIdx: 0, colorIdx: 0 },
+            { id: 2, title: 'Product Knowledge: FTTH & FWA', desc: 'Edukasi produk & solusi internet optik & nirkabel', iconIdx: 1, colorIdx: 1 },
+            { id: 3, title: 'Insentif', desc: 'Skema komisi, reward & target pencapaian', iconIdx: 2, colorIdx: 2 },
+            { id: 4, title: 'Flow Closing', desc: 'Teknik komunikasi, handling objection & closing', iconIdx: 3, colorIdx: 3 },
+            { id: 5, title: 'Roleplay', desc: 'Simulasi praktik lapangan & evaluasi interaktif', iconIdx: 4, colorIdx: 4 }
+        ];
+
+        // Data Default Peserta
+        const DEFAULT_PARTICIPANTS = [
+            'Rizky Pratama',
+            'Nadia Kusuma',
+            'Dimas Saputra',
+            'Siti Rahmawati',
+            'Fajar Hidayat',
+            'Ayu Lestari'
+        ];
+
+        // Default 5 Foto & Pengaturan Editor
+        const DEFAULT_PHOTOS = [
+            { src: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85', fallback: 'https://placehold.co/1200x750/e2e8f0/0284c7?text=Foto+Utama+1', zoom: 100, posX: 50, posY: 50, brightness: 100, contrast: 100, rotate: 0, flipX: false },
+            { src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=85', fallback: 'https://placehold.co/600x450/e2e8f0/0284c7?text=Foto+2', zoom: 100, posX: 50, posY: 50, brightness: 100, contrast: 100, rotate: 0, flipX: false },
+            { src: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=85', fallback: 'https://placehold.co/600x450/e2e8f0/9333ea?text=Foto+3', zoom: 100, posX: 50, posY: 50, brightness: 100, contrast: 100, rotate: 0, flipX: false },
+            { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=85', fallback: 'https://placehold.co/600x450/e2e8f0/059669?text=Foto+4', zoom: 100, posX: 50, posY: 50, brightness: 100, contrast: 100, rotate: 0, flipX: false },
+            { src: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=85', fallback: 'https://placehold.co/600x450/e2e8f0/ea580c?text=Foto+5', zoom: 100, posX: 50, posY: 50, brightness: 100, contrast: 100, rotate: 0, flipX: false }
+        ];
+
+        const DEFAULT_OVERLAY = {
+            badgeTopLeft: 'DOKUMENTASI SESI KELAS',
+            time: '11:35',
+            date: 'Senin 14-12-2026',
+            address: 'XL Center, Jalan L. L. R. E. Martadinata 7, Taman Sari Kel., Bandung Wetan, Bandung Kota, 40116, Indonesia',
+            verified: 'Waktu & lokasi diverifikasi oleh Marki',
+            watermarkTitle: 'Marki',
+            watermarkSub: 'Actual Time'
+        };
+
+        let currentTheme = 'bright';
+        let collageCount = 3;
+        let showMarkiOverlay = true;
+        let photosState = JSON.parse(JSON.stringify(DEFAULT_PHOTOS));
+        let overlayState = JSON.parse(JSON.stringify(DEFAULT_OVERLAY));
+        let materiData = JSON.parse(JSON.stringify(DEFAULT_MATERI));
+        let participantsData = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+        let participantCountText = `${DEFAULT_PARTICIPANTS.length} Peserta`;
+        let activeIconEditIndex = null;
+        let activePhotoEditIndex = null;
+        let isPresentationMode = false;
+
+        // =====================================================================
+        // PESERTA & JUMLAH PESERTA
+        // =====================================================================
+        function renderParticipants() {
+            const container = document.getElementById('participants-list-container');
+            const countEl = document.getElementById('meta-participant-count');
+            if (countEl) {
+                countEl.innerText = participantCountText;
+            }
+
+            if (!container) return;
+
+            if (participantsData.length === 0) {
+                container.innerHTML = `
+                    <span class="text-xs theme-text-muted italic">Belum ada nama peserta. Klik "+ Tambah Peserta" untuk menambahkan.</span>
+                `;
+                return;
+            }
+
+            container.innerHTML = participantsData.map((name, idx) => `
+                <div class="participant-chip group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold theme-text-primary transition-all">
+                    <span class="text-[10px] font-extrabold text-indigo-500 select-none">${idx + 1}.</span>
+                    <span contenteditable="${isPresentationMode ? 'false' : 'true'}"
+                        onblur="updateParticipantName(${idx}, this.innerText)"
+                        class="outline-none">${escapeHtml(name)}</span>
+                    <button type="button" onclick="deleteParticipantItem(${idx})" title="Hapus peserta"
+                        class="edit-only text-rose-500 hover:text-rose-700 font-bold leading-none ml-0.5 cursor-pointer">
+                        ×
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateParticipantName(index, value) {
+            const clean = value.trim();
+            if (clean) {
+                participantsData[index] = clean;
+            } else {
+                participantsData.splice(index, 1);
+                participantCountText = `${participantsData.length} Peserta`;
+            }
+            renderParticipants();
+            autoSaveDraft();
+        }
+
+        function addParticipantItem() {
+            const nextNum = participantsData.length + 1;
+            participantsData.push(`Peserta ${nextNum}`);
+            participantCountText = `${participantsData.length} Peserta`;
+            renderParticipants();
+            autoSaveDraft();
+            showToast('Peserta baru ditambahkan & jumlah peserta diperbarui.', 'success');
+        }
+
+        function deleteParticipantItem(index) {
+            participantsData.splice(index, 1);
+            participantCountText = `${participantsData.length} Peserta`;
+            renderParticipants();
+            autoSaveDraft();
+            showToast('Peserta dihapus & jumlah peserta diperbarui.', 'info');
+        }
+
+        function updateParticipantCountFromText(value) {
+            const clean = value.trim();
+            if (!clean) {
+                participantCountText = `${participantsData.length} Peserta`;
+            } else if (/^\d+$/.test(clean)) {
+                participantCountText = `${clean} Peserta`;
+            } else {
+                participantCountText = clean;
+            }
+            renderParticipants();
+            autoSaveDraft();
+        }
+
+        function syncParticipantCount() {
+            participantCountText = `${participantsData.length} Peserta`;
+            renderParticipants();
+            autoSaveDraft();
+            showToast(`Jumlah peserta disinkronkan menjadi ${participantsData.length} Peserta.`, 'info');
+        }
+
+        // =====================================================================
+        // INDEXEDDB LOCAL DATABASE ENGINE (Kapasitas Besar untuk Simpan Foto)
+        // =====================================================================
+        function openLocalDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function getAllReportsFromDB() {
+            const db = await openLocalDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const list = req.result || [];
+                    list.sort((a, b) => b.updatedAt - a.updatedAt);
+                    resolve(list);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function putReportToDB(record) {
+            const db = await openLocalDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.put(record);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteReportFromDB(id) {
+            const db = await openLocalDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function updateDBCountBadge() {
+            try {
+                const list = await getAllReportsFromDB();
+                document.getElementById('db-count-badge').innerText = list.length;
+            } catch (e) {
+                console.warn('IndexedDB count error:', e);
+            }
+        }
+
+        function getCurrentDocumentSnapshot(customName = '') {
+            const title1 = document.getElementById('title-line-1').innerText.trim();
+            const title2 = document.getElementById('title-line-2').innerText.trim();
+            const location = document.getElementById('meta-location').innerText.trim();
+            const datetime = document.getElementById('meta-datetime').innerText.trim();
+            const countText = document.getElementById('meta-participant-count').innerText.trim() || participantCountText;
+
+            return {
+                id: 'rep_' + Date.now(),
+                name: customName || `${title1} ${title2} - ${datetime}`,
+                updatedAt: Date.now(),
+                theme: currentTheme,
+                collageCount,
+                showMarkiOverlay,
+                overlayState: JSON.parse(JSON.stringify(overlayState)),
+                materiData: JSON.parse(JSON.stringify(materiData)),
+                participantsData: JSON.parse(JSON.stringify(participantsData)),
+                participantCountText: countText,
+                photosState: JSON.parse(JSON.stringify(photosState)),
+                rightPanel: {
+                    title1,
+                    title2,
+                    location,
+                    datetime,
+                    participantCountText: countText,
+                    subtitle: document.getElementById('subtitle-materi').innerText.trim(),
+                    participantsSubtitle: document.getElementById('subtitle-participants').innerText.trim(),
+                    footerBadge: document.getElementById('footer-badge-text').innerText.trim()
+                }
+            };
+        }
+
+        function applyDocumentSnapshot(snap) {
+            if (snap.theme) setSlideTheme(snap.theme, false);
+            if (snap.collageCount) collageCount = snap.collageCount;
+            if (typeof snap.showMarkiOverlay === 'boolean') showMarkiOverlay = snap.showMarkiOverlay;
+            if (snap.overlayState) overlayState = { ...DEFAULT_OVERLAY, ...snap.overlayState };
+            if (snap.materiData) materiData = snap.materiData;
+            if (Array.isArray(snap.participantsData)) participantsData = snap.participantsData;
+            if (snap.participantCountText) participantCountText = snap.participantCountText;
+            if (snap.photosState) photosState = snap.photosState;
+
+            if (snap.rightPanel) {
+                document.getElementById('title-line-1').innerText = snap.rightPanel.title1 || 'DOKUMENTASI TRAINING';
+                document.getElementById('title-line-2').innerText = snap.rightPanel.title2 || 'KELAS';
+                document.getElementById('meta-location').innerText = snap.rightPanel.location || '';
+                document.getElementById('meta-datetime').innerText = snap.rightPanel.datetime || '';
+                document.getElementById('subtitle-materi').innerText = snap.rightPanel.subtitle || 'MATERI KELAS';
+                document.getElementById('subtitle-participants').innerText = snap.rightPanel.participantsSubtitle || 'DAFTAR PESERTA';
+                document.getElementById('footer-badge-text').innerText = snap.rightPanel.footerBadge || '';
+                if (snap.rightPanel.participantCountText) {
+                    participantCountText = snap.rightPanel.participantCountText;
+                }
+            }
+
+            const markiBtn = document.getElementById('btn-toggle-marki');
+            if (showMarkiOverlay) markiBtn.classList.remove('opacity-50');
+            else markiBtn.classList.add('opacity-50');
+
+            renderCollage();
+            renderMateriList();
+            renderParticipants();
+            autoSaveDraft();
+        }
+
+        async function openDatabaseModal() {
+            const title1 = document.getElementById('title-line-1').innerText.trim();
+            const title2 = document.getElementById('title-line-2').innerText.trim();
+            const dt = document.getElementById('meta-datetime').innerText.trim();
+            document.getElementById('db-record-name').value = `${title1} ${title2} (${dt})`;
+            
+            await renderDatabaseList();
+            document.getElementById('database-modal').classList.remove('hidden');
+        }
+
+        function closeDatabaseModal() {
+            document.getElementById('database-modal').classList.add('hidden');
+        }
+
+        async function saveCurrentToIndexedDB() {
+            const nameInput = document.getElementById('db-record-name');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('Harap isi nama sesi laporan terlebih dahulu.', 'warning');
+                return;
+            }
+            try {
+                const snapshot = getCurrentDocumentSnapshot(name);
+                await putReportToDB(snapshot);
+                await renderDatabaseList();
+                await updateDBCountBadge();
+                showToast('Laporan & foto berhasil disimpan ke Database Lokal!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan ke Database Lokal.', 'warning');
+            }
+        }
+
+        async function renderDatabaseList() {
+            const container = document.getElementById('db-records-list');
+            const records = await getAllReportsFromDB();
+
+            if (records.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 border border-dashed border-slate-300 rounded-xl bg-slate-50/60">
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 mb-1">Belum ada laporan tersimpan di Database Lokal</p>
+                        <p class="text-[11px] text-slate-400">Klik tombol "Simpan Baru" di atas untuk menyimpan laporan dan foto Anda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = records.map(rec => {
+                const dateStr = new Date(rec.updatedAt).toLocaleString('id-ID', {
+                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                const thumb = (rec.photosState && rec.photosState[0]) ? rec.photosState[0].src : '';
+                const pCount = rec.participantCountText || `${(rec.participantsData || []).length} Peserta`;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all shadow-xs">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${thumb}" class="w-14 h-11 rounded-lg object-cover bg-slate-200 border border-slate-200 shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(rec.name)}</h4>
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                                    <span>${escapeHtml(pCount)}</span>
+                                    <span>•</span>
+                                    <span>Kolase ${rec.collageCount || 3} Foto</span>
+                                    <span>•</span>
+                                    <span>${dateStr}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="loadReportFromDB('${rec.id}')" 
+                                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer">
+                                Muat
+                            </button>
+                            <button type="button" onclick="removeReportFromDB('${rec.id}')" 
+                                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer" title="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadReportFromDB(id) {
+            const records = await getAllReportsFromDB();
+            const found = records.find(r => r.id === id);
+            if (found) {
+                applyDocumentSnapshot(found);
+                closeDatabaseModal();
+                showToast(`Laporan "${found.name}" berhasil dimuat!`, 'success');
+            }
+        }
+
+        async function removeReportFromDB(id) {
+            await deleteReportFromDB(id);
+            await renderDatabaseList();
+            await updateDBCountBadge();
+            showToast('Laporan dihapus dari Database Lokal.', 'info');
+        }
+
+        async function exportDatabaseBackupJSON() {
+            try {
+                const records = await getAllReportsFromDB();
+                const current = getCurrentDocumentSnapshot('Draft Aktif');
+                const payload = {
+                    app: 'TrainingDocumentationGenerator',
+                    exportedAt: new Date().toISOString(),
+                    activeDraft: current,
+                    savedReports: records
+                };
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Backup-Database-Training-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('File Backup JSON berhasil diunduh!', 'success');
+            } catch (e) {
+                showToast('Gagal mengekspor backup JSON.', 'warning');
+            }
+        }
+
+        function importDatabaseBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.savedReports && Array.isArray(data.savedReports)) {
+                        for (const item of data.savedReports) {
+                            await putReportToDB(item);
+                        }
+                    }
+                    if (data.activeDraft) {
+                        applyDocumentSnapshot(data.activeDraft);
+                    }
+                    await renderDatabaseList();
+                    await updateDBCountBadge();
+                    showToast('Data berhasil di-restore dari file JSON!', 'success');
+                } catch (err) {
+                    showToast('Format file JSON tidak valid.', 'warning');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =====================================================================
+        // TEMA & KOLASE FOTO
+        // =====================================================================
+        function setSlideTheme(themeName, save = true) {
+            currentTheme = themeName;
+            document.body.setAttribute('data-theme', themeName);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const val = btn.getAttribute('data-theme-btn');
+                if (val === themeName) {
+                    btn.className = 'theme-btn px-2 py-1 rounded-md text-[11px] font-extrabold bg-white text-sky-700 shadow-xs border border-slate-200 transition-all cursor-pointer';
+                } else {
+                    btn.className = 'theme-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+                }
+            });
+            if (save) autoSaveDraft();
+        }
+
+        function getPhotoStyleString(photo) {
+            const scaleVal = (photo.zoom || 100) / 100;
+            const flipVal = photo.flipX ? -1 : 1;
+            const rotVal = photo.rotate || 0;
+            return `
+                object-position: ${photo.posX}% ${photo.posY}%;
+                transform: scale(${scaleVal * flipVal}, ${scaleVal}) rotate(${rotVal}deg);
+                filter: brightness(${photo.brightness}%) contrast(${photo.contrast}%);
+            `;
+        }
+
+        function createPhotoSlotHTML(index, isHero, heightClass) {
+            const photo = photosState[index];
+            const slotNum = index + 1;
+            const editableAttr = isPresentationMode ? 'false' : 'true';
+
+            const markiHTML = (isHero && showMarkiOverlay) ? `
+                <!-- Gradient Vignette Halus -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/30 pointer-events-none"></div>
+
+                <!-- Badge Pojok Kiri Atas -->
+                <div class="absolute top-3.5 left-3.5 z-10">
+                    <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/20 shadow-md">
+                        <span id="badge-top-left" contenteditable="${editableAttr}" onblur="updateOverlayField('badgeTopLeft', this.innerText)" class="text-[11px] sm:text-xs font-extrabold tracking-wider text-white uppercase leading-none">
+                            ${escapeHtml(overlayState.badgeTopLeft)}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Overlay Marki Camera Style (Pojok Kiri Bawah) -->
+                <div class="absolute bottom-3.5 left-4 right-24 z-10 text-white photo-text-shadow">
+                    <div class="w-8 h-8 rounded-full marki-orb shadow-md mb-1.5 border border-white/30"></div>
+                    <div id="overlay-time" contenteditable="${editableAttr}" onblur="updateOverlayField('time', this.innerText)" class="text-3xl sm:text-4xl font-black tracking-tight leading-none mb-1">
+                        ${escapeHtml(overlayState.time)}
+                    </div>
+                    <div id="overlay-date" contenteditable="${editableAttr}" onblur="updateOverlayField('date', this.innerText)" class="text-xs sm:text-sm font-semibold text-slate-100 mb-1.5">
+                        ${escapeHtml(overlayState.date)}
+                    </div>
+                    <div class="flex items-start gap-1.5 text-[11px] sm:text-xs text-slate-100/95 leading-snug max-w-md mb-1.5">
+                        <svg class="w-3.5 h-3.5 text-white mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                        <span id="overlay-address" contenteditable="${editableAttr}" onblur="updateOverlayField('address', this.innerText)">
+                            ${escapeHtml(overlayState.address)}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-200/95">
+                        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+                        <span id="overlay-verified" contenteditable="${editableAttr}" onblur="updateOverlayField('verified', this.innerText)">
+                            ${escapeHtml(overlayState.verified)}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Watermark Pojok Kanan Bawah -->
+                <div class="absolute bottom-3.5 right-4 z-10 text-right photo-text-shadow select-none">
+                    <div id="overlay-watermark-title" contenteditable="${editableAttr}" onblur="updateOverlayField('watermarkTitle', this.innerText)" class="text-base sm:text-lg font-extrabold text-white/95 leading-none tracking-tight">
+                        ${escapeHtml(overlayState.watermarkTitle)}
+                    </div>
+                    <div id="overlay-watermark-sub" contenteditable="${editableAttr}" onblur="updateOverlayField('watermarkSub', this.innerText)" class="text-[9px] font-medium text-white/85 tracking-wide">
+                        ${escapeHtml(overlayState.watermarkSub)}
+                    </div>
+                </div>
+            ` : (isHero ? `
+                <div class="absolute top-3.5 left-3.5 z-10">
+                    <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/20 shadow-md">
+                        <span id="badge-top-left" contenteditable="${editableAttr}" onblur="updateOverlayField('badgeTopLeft', this.innerText)" class="text-[11px] sm:text-xs font-extrabold tracking-wider text-white uppercase leading-none">
+                            ${escapeHtml(overlayState.badgeTopLeft)}
+                        </span>
+                    </div>
+                </div>
+            ` : '');
+
+            return `
+                <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, ${index})"
+                    class="relative w-full ${heightClass} rounded-2xl overflow-hidden bg-slate-200 border border-slate-300/80 group shadow-sm transition-all">
+                    
+                    <img id="collage-img-${index}" 
+                        src="${photo.src}" 
+                        onerror="this.src='${photo.fallback}'"
+                        alt="Dokumentasi Foto ${slotNum}" 
+                        style="${getPhotoStyleString(photo)}"
+                        class="w-full h-full object-cover transition-transform duration-200">
+
+                    ${markiHTML}
+
+                    ${!isHero ? `
+                        <div class="edit-only absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-slate-900/75 text-[10px] font-bold text-white backdrop-blur-sm">
+                            Foto #${slotNum}
+                        </div>
+                    ` : ''}
+
+                    <!-- Kontrol Upload & Edit Foto -->
+                    <div class="edit-only absolute top-3 right-3 z-20 flex items-center gap-1.5 ${isHero ? '' : 'opacity-95 sm:opacity-0 sm:group-hover:opacity-100'} transition-opacity">
+                        <label for="upload-slot-${index}" title="Unggah / Ganti Foto #${slotNum}"
+                            class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] shadow-md cursor-pointer transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            <span>${isHero ? 'Ganti Foto' : 'Upload'}</span>
+                        </label>
+                        <input type="file" id="upload-slot-${index}" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${index})">
+
+                        <button type="button" onclick="openPhotoEditor(${index})" title="Edit Zoom, Posisi & Cahaya Foto #${slotNum}"
+                            class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-900/85 hover:bg-slate-800 text-white border border-white/20 font-semibold text-[11px] shadow-md cursor-pointer transition-all">
+                            <span>Edit</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCollage() {
+            const container = document.getElementById('collage-container');
+            let html = '';
+
+            if (collageCount === 1) {
+                html = createPhotoSlotHTML(0, true, 'h-[480px] sm:h-[680px] flex-1');
+            } else if (collageCount === 2) {
+                html = `
+                    ${createPhotoSlotHTML(0, true, 'h-[330px] sm:h-[400px]')}
+                    ${createPhotoSlotHTML(1, false, 'h-[230px] sm:h-[270px] flex-1')}
+                `;
+            } else if (collageCount === 3) {
+                html = `
+                    ${createPhotoSlotHTML(0, true, 'h-[340px] sm:h-[430px]')}
+                    <div class="grid grid-cols-2 gap-3.5 flex-1 min-h-[210px] sm:min-h-[245px]">
+                        ${createPhotoSlotHTML(1, false, 'h-full')}
+                        ${createPhotoSlotHTML(2, false, 'h-full')}
+                    </div>
+                `;
+            } else if (collageCount === 4) {
+                html = `
+                    ${createPhotoSlotHTML(0, true, 'h-[340px] sm:h-[430px]')}
+                    <div class="grid grid-cols-3 gap-3 flex-1 min-h-[200px] sm:min-h-[240px]">
+                        ${createPhotoSlotHTML(1, false, 'h-full')}
+                        ${createPhotoSlotHTML(2, false, 'h-full')}
+                        ${createPhotoSlotHTML(3, false, 'h-full')}
+                    </div>
+                `;
+            } else if (collageCount === 5) {
+                html = `
+                    ${createPhotoSlotHTML(0, true, 'h-[290px] sm:h-[340px]')}
+                    <div class="grid grid-cols-2 grid-rows-2 gap-3 flex-1 min-h-[300px] sm:min-h-[330px]">
+                        ${createPhotoSlotHTML(1, false, 'h-full min-h-[145px]')}
+                        ${createPhotoSlotHTML(2, false, 'h-full min-h-[145px]')}
+                        ${createPhotoSlotHTML(3, false, 'h-full min-h-[145px]')}
+                        ${createPhotoSlotHTML(4, false, 'h-full min-h-[145px]')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            updateCollageSelectorUI();
+        }
+
+        function setCollageCount(count) {
+            collageCount = count;
+            renderCollage();
+            autoSaveDraft();
+            showToast(`Tata letak kolase diubah menjadi ${count} foto.`, 'info');
+        }
+
+        function updateCollageSelectorUI() {
+            document.querySelectorAll('.collage-btn').forEach(btn => {
+                const val = Number(btn.getAttribute('data-collage-btn'));
+                if (val === collageCount) {
+                    btn.className = 'collage-btn px-2 py-1 rounded-md text-xs font-extrabold bg-sky-600 text-white shadow-xs transition-all cursor-pointer';
+                } else {
+                    btn.className = 'collage-btn px-2 py-1 rounded-md text-xs font-bold text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        function toggleMarkiOverlay() {
+            showMarkiOverlay = !showMarkiOverlay;
+            const btn = document.getElementById('btn-toggle-marki');
+            if (showMarkiOverlay) {
+                btn.classList.remove('opacity-50');
+                showToast('Overlay timestamp Marki ditampilkan.', 'info');
+            } else {
+                btn.classList.add('opacity-50');
+                showToast('Overlay timestamp Marki disembunyikan.', 'info');
+            }
+            renderCollage();
+            autoSaveDraft();
+        }
+
+        function updateOverlayField(key, value) {
+            overlayState[key] = value.trim();
+            autoSaveDraft();
+        }
+
+        // Drag & Drop Foto
+        function handleDragOver(event) {
+            event.preventDefault();
+            if (!isPresentationMode) event.currentTarget.classList.add('ring-2', 'ring-sky-500');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('ring-2', 'ring-sky-500');
+        }
+
+        function handleDrop(event, index) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('ring-2', 'ring-sky-500');
+            if (isPresentationMode) return;
+            const file = event.dataTransfer.files[0];
+            if (file) processImageFile(file, index);
+        }
+
+        function handleImageUpload(event, index) {
+            const file = event.target.files[0];
+            if (file) processImageFile(file, index);
+            event.target.value = '';
+        }
+
+        function processImageFile(file, index) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Harap pilih file gambar (JPG, PNG, WEBP).', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                photosState[index].src = e.target.result;
+                photosState[index].zoom = 100;
+                photosState[index].posX = 50;
+                photosState[index].posY = 50;
+                photosState[index].rotate = 0;
+                photosState[index].flipX = false;
+
+                renderCollage();
+                if (activePhotoEditIndex === index) syncPhotoEditorUI();
+                autoSaveDraft();
+                showToast(`Foto #${index + 1} berhasil diperbarui!`, 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =====================================================================
+        // PHOTO EDITOR MODAL
+        // =====================================================================
+        function openPhotoEditor(index) {
+            if (isPresentationMode) return;
+            activePhotoEditIndex = index;
+            document.getElementById('editor-modal-title').innerText = `Edit Foto #${index + 1}`;
+            syncPhotoEditorUI();
+            document.getElementById('photo-editor-modal').classList.remove('hidden');
+        }
+
+        function closePhotoEditor() {
+            document.getElementById('photo-editor-modal').classList.add('hidden');
+            activePhotoEditIndex = null;
+            autoSaveDraft();
+        }
+
+        function syncPhotoEditorUI() {
+            if (activePhotoEditIndex === null) return;
+            const photo = photosState[activePhotoEditIndex];
+            const previewImg = document.getElementById('editor-preview-img');
+            
+            previewImg.src = photo.src;
+            previewImg.style.cssText = getPhotoStyleString(photo);
+
+            document.getElementById('ctrl-zoom').value = photo.zoom;
+            document.getElementById('val-zoom').innerText = `${photo.zoom}%`;
+            document.getElementById('ctrl-posX').value = photo.posX;
+            document.getElementById('val-posX').innerText = `${photo.posX}%`;
+            document.getElementById('ctrl-posY').value = photo.posY;
+            document.getElementById('val-posY').innerText = `${photo.posY}%`;
+            document.getElementById('ctrl-brightness').value = photo.brightness;
+            document.getElementById('val-brightness').innerText = `${photo.brightness}%`;
+            document.getElementById('ctrl-contrast').value = photo.contrast;
+            document.getElementById('val-contrast').innerText = `${photo.contrast}%`;
+        }
+
+        function updatePhotoAdjustment(prop, value) {
+            if (activePhotoEditIndex === null) return;
+            photosState[activePhotoEditIndex][prop] = Number(value);
+            syncPhotoEditorUI();
+            const targetImg = document.getElementById(`collage-img-${activePhotoEditIndex}`);
+            if (targetImg) targetImg.style.cssText = getPhotoStyleString(photosState[activePhotoEditIndex]);
+        }
+
+        function rotateCurrentPhoto() {
+            if (activePhotoEditIndex === null) return;
+            photosState[activePhotoEditIndex].rotate = (photosState[activePhotoEditIndex].rotate + 90) % 360;
+            syncPhotoEditorUI();
+            const targetImg = document.getElementById(`collage-img-${activePhotoEditIndex}`);
+            if (targetImg) targetImg.style.cssText = getPhotoStyleString(photosState[activePhotoEditIndex]);
+        }
+
+        function flipCurrentPhoto() {
+            if (activePhotoEditIndex === null) return;
+            photosState[activePhotoEditIndex].flipX = !photosState[activePhotoEditIndex].flipX;
+            syncPhotoEditorUI();
+            const targetImg = document.getElementById(`collage-img-${activePhotoEditIndex}`);
+            if (targetImg) targetImg.style.cssText = getPhotoStyleString(photosState[activePhotoEditIndex]);
+        }
+
+        function resetCurrentPhotoAdjustments() {
+            if (activePhotoEditIndex === null) return;
+            const p = photosState[activePhotoEditIndex];
+            p.zoom = 100; p.posX = 50; p.posY = 50; p.brightness = 100; p.contrast = 100; p.rotate = 0; p.flipX = false;
+            syncPhotoEditorUI();
+            const targetImg = document.getElementById(`collage-img-${activePhotoEditIndex}`);
+            if (targetImg) targetImg.style.cssText = getPhotoStyleString(p);
+            showToast(`Pengaturan Foto #${activePhotoEditIndex + 1} direset.`, 'info');
+        }
+
+        function handleEditorFileChange(event) {
+            if (activePhotoEditIndex !== null) handleImageUpload(event, activePhotoEditIndex);
+        }
+
+        // =====================================================================
+        // RENDER KARTU MATERI (DENGAN IKON SVG MURNI & 12 SKEMA WARNA)
+        // =====================================================================
+        function renderMateriList() {
+            const container = document.getElementById('materi-list-container');
+            container.innerHTML = '';
+
+            materiData.forEach((item, index) => {
+                const numberStr = String(index + 1).padStart(2, '0');
+                const iconObj = SVG_ICONS[(item.iconIdx ?? index) % SVG_ICONS.length];
+                const colorObj = COLOR_SCHEMES[(item.colorIdx ?? index) % COLOR_SCHEMES.length];
+
+                const card = document.createElement('div');
+                card.className = 'materi-card group relative flex items-center gap-3.5 p-3 sm:p-3.5 rounded-xl border transition-all shadow-xs';
+                
+                card.innerHTML = `
+                    <!-- Kotak Ikon SVG Murni -->
+                    <button type="button" onclick="openIconModal(${index})" title="Klik untuk ganti ikon & warna"
+                        style="background-color: ${colorObj.bg}; border-color: ${colorObj.border}; color: ${colorObj.hex};"
+                        class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-transform hover:scale-105 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            ${iconObj.path}
+                        </svg>
+                    </button>
+
+                    <!-- Konten Judul & Sub-deskripsi -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5 text-sm sm:text-[15px] font-bold leading-snug">
+                            <span style="color: ${colorObj.hex};" class="font-black shrink-0">${numberStr}</span>
+                            <span class="text-slate-400 font-normal shrink-0">|</span>
+                            <span contenteditable="true" 
+                                onblur="updateMateriField(${index}, 'title', this.innerText)"
+                                class="theme-text-primary block w-full">${escapeHtml(item.title)}</span>
+                        </div>
+                        <div class="flex items-start gap-1.5 text-xs theme-text-muted mt-0.5 leading-relaxed">
+                            <span class="select-none shrink-0">•</span>
+                            <span contenteditable="true" 
+                                onblur="updateMateriField(${index}, 'desc', this.innerText)"
+                                class="block w-full">${escapeHtml(item.desc)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Hapus Kartu Materi (Edit Only) -->
+                    <button type="button" onclick="deleteMateriItem(${index})" title="Hapus poin materi ini"
+                        class="edit-only opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 flex items-center justify-center transition-all shrink-0 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function updateMateriField(index, field, value) {
+            const cleanValue = value.trim();
+            if (cleanValue) {
+                materiData[index][field] = cleanValue;
+                autoSaveDraft();
+            } else {
+                renderMateriList();
+            }
+        }
+
+        function addMateriItem() {
+            if (materiData.length >= 8) {
+                showToast('Maksimal 8 poin materi agar tampilan tetap proporsional.', 'warning');
+                return;
+            }
+            const nextIdx = materiData.length;
+            materiData.push({
+                id: Date.now(),
+                title: 'Materi Tambahan Baru',
+                desc: 'Klik untuk menulis deskripsi singkat poin materi ini',
+                iconIdx: nextIdx % SVG_ICONS.length,
+                colorIdx: nextIdx % COLOR_SCHEMES.length
+            });
+            renderMateriList();
+            autoSaveDraft();
+            showToast('Poin materi baru ditambahkan!', 'success');
+        }
+
+        function deleteMateriItem(index) {
+            if (materiData.length <= 1) {
+                showToast('Minimal harus terdapat 1 poin materi kelas.', 'warning');
+                return;
+            }
+            materiData.splice(index, 1);
+            renderMateriList();
+            autoSaveDraft();
+            showToast('Poin materi dihapus.', 'info');
+        }
+
+        // Modal Ganti Ikon & Warna Materi
+        function openIconModal(index) {
+            if (isPresentationMode) return;
+            activeIconEditIndex = index;
+            renderIconAndColorPickers();
+            document.getElementById('icon-picker-modal').classList.remove('hidden');
+        }
+
+        function renderIconAndColorPickers() {
+            if (activeIconEditIndex === null) return;
+            const currentItem = materiData[activeIconEditIndex];
+            const activeColor = COLOR_SCHEMES[(currentItem.colorIdx ?? 0) % COLOR_SCHEMES.length];
+
+            // Render 12 Warna
+            const colorGrid = document.getElementById('color-options-grid');
+            colorGrid.innerHTML = COLOR_SCHEMES.map((c, cIdx) => {
+                const isSelected = (currentItem.colorIdx ?? 0) === cIdx;
+                return `
+                    <button type="button" onclick="selectMateriColor(${cIdx})"
+                        style="background-color: ${c.bg}; border-color: ${isSelected ? c.hex : c.border}; color: ${c.hex};"
+                        class="py-2 px-1.5 rounded-lg border-2 text-[11px] font-extrabold flex flex-col items-center gap-1 transition-transform hover:scale-105 cursor-pointer">
+                        <span style="background-color: ${c.hex};" class="w-4 h-4 rounded-full block"></span>
+                        <span>${c.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Render 24 Ikon
+            const iconGrid = document.getElementById('icon-options-grid');
+            iconGrid.innerHTML = SVG_ICONS.map((ic, iIdx) => {
+                const isSelected = (currentItem.iconIdx ?? 0) === iIdx;
+                return `
+                    <button type="button" onclick="selectMateriIcon(${iIdx})" title="${ic.label}"
+                        style="background-color: ${isSelected ? activeColor.bg : '#f8fafc'}; border-color: ${isSelected ? activeColor.hex : '#e2e8f0'}; color: ${isSelected ? activeColor.hex : '#334155'};"
+                        class="p-2.5 rounded-xl border-2 flex flex-col items-center justify-center gap-1 hover:scale-105 transition-transform cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            ${ic.path}
+                        </svg>
+                        <span class="text-[9px] font-bold truncate w-full text-center">${ic.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMateriColor(cIdx) {
+            if (activeIconEditIndex === null) return;
+            materiData[activeIconEditIndex].colorIdx = cIdx;
+            renderIconAndColorPickers();
+            renderMateriList();
+            autoSaveDraft();
+        }
+
+        function selectMateriIcon(iIdx) {
+            if (activeIconEditIndex === null) return;
+            materiData[activeIconEditIndex].iconIdx = iIdx;
+            renderIconAndColorPickers();
+            renderMateriList();
+            autoSaveDraft();
+        }
+
+        function closeIconModal() {
+            document.getElementById('icon-picker-modal').classList.add('hidden');
+            activeIconEditIndex = null;
+        }
+
+        // Toggle Mode Edit vs Mode Presentasi
+        function togglePresentationMode() {
+            isPresentationMode = !isPresentationMode;
+            const body = document.body;
+            const toolbar = document.getElementById('top-toolbar');
+            const exitBtn = document.getElementById('btn-exit-presentation');
+            const editables = document.querySelectorAll('[contenteditable]');
+
+            if (isPresentationMode) {
+                body.classList.add('presentation-mode');
+                toolbar.classList.add('hidden');
+                exitBtn.classList.remove('hidden');
+                exitBtn.classList.add('flex');
+                editables.forEach(el => el.setAttribute('contenteditable', 'false'));
+                renderParticipants();
+                showToast('Mode Presentasi aktif.', 'info');
+            } else {
+                body.classList.remove('presentation-mode');
+                toolbar.classList.remove('hidden');
+                exitBtn.classList.add('hidden');
+                exitBtn.classList.remove('flex');
+                editables.forEach(el => el.setAttribute('contenteditable', 'true'));
+                renderParticipants();
+                showToast('Kembali ke Mode Edit.', 'info');
+            }
+        }
+
+        // =====================================================================
+        // EXPORT GAMBAR SUPER PRESISI (Bake Image Transform + Fixed Clone 1400px)
+        // =====================================================================
+        function bakePhotoTransformToDataURL(imgEl, photo) {
+            return new Promise((resolve) => {
+                try {
+                    const rect = imgEl.getBoundingClientRect();
+                    const w = Math.max(Math.round(rect.width * 2), 600);
+                    const h = Math.max(Math.round(rect.height * 2), 400);
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+
+                    const tempImg = new Image();
+                    tempImg.crossOrigin = 'anonymous';
+                    tempImg.onload = () => {
+                        ctx.save();
+                        ctx.filter = `brightness(${photo.brightness}%) contrast(${photo.contrast}%)`;
+                        ctx.translate(w / 2, h / 2);
+                        const scale = (photo.zoom || 100) / 100;
+                        const flip = photo.flipX ? -1 : 1;
+                        ctx.scale(scale * flip, scale);
+                        ctx.rotate(((photo.rotate || 0) * Math.PI) / 180);
+
+                        const imgRatio = tempImg.naturalWidth / tempImg.naturalHeight;
+                        const boxRatio = w / h;
+                        let drawW, drawH;
+                        if (imgRatio > boxRatio) {
+                            drawH = h;
+                            drawW = h * imgRatio;
+                        } else {
+                            drawW = w;
+                            drawH = w / imgRatio;
+                        }
+
+                        const posX = (photo.posX ?? 50) / 100;
+                        const posY = (photo.posY ?? 50) / 100;
+                        const offsetX = (w - drawW) * posX - w / 2;
+                        const offsetY = (h - drawH) * posY - h / 2;
+
+                        ctx.drawImage(tempImg, offsetX, offsetY, drawW, drawH);
+                        ctx.restore();
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    tempImg.onerror = () => resolve(null);
+                    tempImg.src = imgEl.src;
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function exportToImage(format = 'png') {
+            const captureEl = document.getElementById('capture-area');
+            const btn = document.getElementById('btn-export-png');
+            const originalBtnHtml = btn.innerHTML;
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `<span>Merender Presisi...</span>`;
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const bakedPhotos = [];
+                for (let i = 0; i < collageCount; i++) {
+                    const imgEl = document.getElementById(`collage-img-${i}`);
+                    if (imgEl) {
+                        const baked = await bakePhotoTransformToDataURL(imgEl, photosState[i]);
+                        bakedPhotos[i] = baked;
+                    }
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'fixed';
+                wrapper.style.left = '-9999px';
+                wrapper.style.top = '0';
+                wrapper.style.width = '1400px';
+                wrapper.style.zIndex = '-1';
+                wrapper.setAttribute('data-theme', currentTheme);
+
+                const clone = captureEl.cloneNode(true);
+                clone.style.width = '1400px';
+                clone.style.maxWidth = '1400px';
+                clone.style.borderRadius = '20px';
+                clone.classList.add('exporting-canvas');
+
+                clone.querySelectorAll('.edit-only').forEach(el => el.remove());
+
+                for (let i = 0; i < collageCount; i++) {
+                    const cloneImg = clone.querySelector(`#collage-img-${i}`);
+                    if (cloneImg && bakedPhotos[i]) {
+                        cloneImg.src = bakedPhotos[i];
+                        cloneImg.style.transform = 'none';
+                        cloneImg.style.filter = 'none';
+                        cloneImg.style.objectPosition = 'center center';
+                    }
+                }
+
+                wrapper.appendChild(clone);
+                document.body.appendChild(wrapper);
+
+                await new Promise(resolve => setTimeout(resolve, 180));
+
+                const canvas = await html2canvas(clone, {
+                    scale: 2,
+                    width: 1400,
+                    windowWidth: 1400,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: null,
+                    logging: false
+                });
+
+                document.body.removeChild(wrapper);
+
+                const link = document.createElement('a');
+                const timestamp = new Date().toISOString().slice(0, 10);
+                link.download = `Dokumentasi-Training-Kelas-${timestamp}.${format}`;
+                link.href = canvas.toDataURL(`image/${format}`, 0.98);
+                link.click();
+
+                showToast('Gambar presisi tinggi berhasil diunduh!', 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showToast('Gagal mengekspor gambar. Gunakan tombol PDF sebagai alternatif.', 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+            }
+        }
+
+        // Modal Reset Konfirmasi
+        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+
+        function confirmReset() {
+            localStorage.removeItem(DRAFT_KEY);
+            collageCount = 3;
+            showMarkiOverlay = true;
+            setSlideTheme('bright', false);
+            photosState = JSON.parse(JSON.stringify(DEFAULT_PHOTOS));
+            overlayState = JSON.parse(JSON.stringify(DEFAULT_OVERLAY));
+            materiData = JSON.parse(JSON.stringify(DEFAULT_MATERI));
+            participantsData = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+            participantCountText = `${DEFAULT_PARTICIPANTS.length} Peserta`;
+
+            document.getElementById('btn-toggle-marki').classList.remove('opacity-50');
+            document.getElementById('title-line-1').innerText = 'DOKUMENTASI TRAINING';
+            document.getElementById('title-line-2').innerText = 'KELAS';
+            document.getElementById('meta-location').innerText = 'XL Center, Jl. L. L. R. E. Martadinata No. 7, Bandung';
+            document.getElementById('meta-datetime').innerText = 'Senin, 14 Desember 2026 • 11:35 WIB';
+            document.getElementById('subtitle-materi').innerText = 'MATERI KELAS';
+            document.getElementById('subtitle-participants').innerText = 'DAFTAR PESERTA';
+            document.getElementById('footer-badge-text').innerText = 'PEMBEKALAN TIM SALES • XL CENTER BANDUNG';
+
+            renderCollage();
+            renderMateriList();
+            renderParticipants();
+            closeResetModal();
+            showToast('Kanvas dikembalikan ke pengaturan awal.', 'success');
+        }
+
+        // Auto-save Draft ke localStorage (untuk sesi aktif cepat)
+        function autoSaveDraft() {
+            try {
+                const snap = getCurrentDocumentSnapshot('Draft');
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(snap));
+            } catch (e) {
+                try {
+                    const lightSnap = getCurrentDocumentSnapshot('Draft');
+                    delete lightSnap.photosState;
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(lightSnap));
+                } catch (_) {}
+            }
+        }
+
+        function loadDraftState() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) {
+                    setSlideTheme('bright', false);
+                    return;
+                }
+                const saved = JSON.parse(raw);
+                applyDocumentSnapshot(saved);
+            } catch (e) {
+                setSlideTheme('bright', false);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isPresentationMode) togglePresentationMode();
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadDraftState();
+            renderCollage();
+            renderMateriList();
+            renderParticipants();
+            await updateDBCountBadge();
+        });
+    </script>
+</body>
+</html>
